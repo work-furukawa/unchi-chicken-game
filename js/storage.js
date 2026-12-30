@@ -1,7 +1,7 @@
-import { BACKGROUNDS, POOPS } from './config.js';
+import { BACKGROUNDS, PEOPLE, POOPS } from './config.js';
 
 const KEY = 'unchi-chicken-race:v1';
-const DEFAULTS = { background: 'plain', poop: 'normal', muted: false };
+const DEFAULTS = { background: 'plain', person: 'casual', poop: 'normal', muted: false };
 
 export function browserStorage() {
   try {
@@ -22,6 +22,7 @@ export function createStore(backend) {
 
   const settings = { ...DEFAULTS };
   if (Object.hasOwn(BACKGROUNDS, saved.settings?.background ?? '')) settings.background = saved.settings.background;
+  if (Object.hasOwn(PEOPLE, saved.settings?.person ?? '')) settings.person = saved.settings.person;
   if (Object.hasOwn(POOPS, saved.settings?.poop ?? '')) settings.poop = saved.settings.poop;
   settings.muted = saved.settings?.muted === true;
 

@@ -27,6 +27,14 @@ export const BACKGROUNDS = {
   stadium: { label: '野球場' },
 };
 
+// 見た目だけの違い。難しさと記録には影響しない
+export const PEOPLE = {
+  casual: { label: 'ふつうの人' },
+  office: { label: 'OL' },
+  baseball: { label: 'プロ野球選手' },
+  climber: { label: '登山家' },
+};
+
 export const FEATHER = {
   swayWidth: 0.6, // 揺れ幅（画面の半分の幅を 1 とする）
   swayPeriod: 1.5, // 揺れの周期(秒)

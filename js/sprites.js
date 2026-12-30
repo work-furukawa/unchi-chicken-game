@@ -177,22 +177,138 @@ export function drawSplat(ctx, kind, { x, y, scale, progress }) {
 
 export const PERSON_HEIGHT = 176; // 鼻先から足元まで
 
+const OUTFITS = {
+  casual: { top: '#ff6f59', legs: '#3f6fb5', shoes: '#fff', sleeve: null, hair: '#5a3a22' },
+  office: { top: '#34466b', legs: '#ffd2a6', shoes: '#2b2b36', sleeve: '#34466b', hair: '#3b2620' },
+  baseball: { top: '#fff', legs: '#fff', shoes: '#22252e', sleeve: '#2456a6', hair: '#33251d' },
+  climber: { top: '#2f9e6e', legs: '#7a6244', shoes: '#8a4b2a', sleeve: '#2f9e6e', hair: '#4a3020' },
+};
+
+function shape(ctx, fill, width, start, ...curves) {
+  ctx.beginPath();
+  ctx.moveTo(...start);
+  for (const c of curves) c.length === 4 ? ctx.quadraticCurveTo(...c) : ctx.lineTo(...c);
+  ctx.closePath();
+  outline(ctx, fill, width);
+}
+
+// 体より奥にあるもの
+function drawBehind(ctx, who, hair) {
+  if (who === 'office') {
+    shape(ctx, hair, 3, [-38, 42], [-50, 80, -38, 116], [-20, 122, 0, 114], [14, 90, 12, 70]);
+  } else if (who === 'climber') {
+    ctx.beginPath();
+    ctx.roundRect(-44, 84, 36, 56, 11);
+    outline(ctx, '#f28c28');
+    ctx.beginPath();
+    ctx.roundRect(-48, 74, 34, 14, 7);
+    outline(ctx, '#5bc0eb');
+    ctx.beginPath();
+    ctx.roundRect(-47, 112, 14, 20, 5);
+    outline(ctx, '#d97417', 2.5);
+  }
+}
+
+// 服の柄や小物
+function drawClothes(ctx, who) {
+  if (who === 'office') {
+    shape(ctx, '#fff', 2.5, [-10, 88], [10, 88], [0, 112]);
+    shape(ctx, '#28375a', 3, [-22, 126], [22, 126], [26, 151], [-26, 151]);
+    ctx.strokeStyle = '#ff6f91';
+    ctx.lineWidth = 2.5;
+    line(ctx, -9, 89, 1, 113);
+    line(ctx, 10, 89, 3, 113);
+    ctx.beginPath();
+    ctx.roundRect(-5, 111, 14, 17, 2);
+    outline(ctx, '#fff', 2);
+    circle(ctx, 2, 117, 2.5, '#5bc0eb');
+  } else if (who === 'baseball') {
+    ctx.strokeStyle = '#8fb0dd';
+    ctx.lineWidth = 1.5;
+    for (const x of [-14, -6, 6, 14]) line(ctx, x, 91, x, 134);
+    ctx.fillStyle = '#d63a3a';
+    ctx.font = '900 25px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#fff';
+    ctx.strokeText('1', 0, 114);
+    ctx.fillText('1', 0, 114);
+    ctx.beginPath();
+    ctx.rect(-21, 131, 42, 7);
+    outline(ctx, '#22252e', 2);
+  } else if (who === 'climber') {
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    line(ctx, 0, 90, 0, 138);
+    ctx.strokeStyle = '#f28c28';
+    ctx.lineWidth = 6;
+    line(ctx, -13, 90, -13, 137);
+    line(ctx, 13, 90, 13, 137);
+    ctx.lineWidth = 4;
+    line(ctx, -13, 108, 13, 108);
+  }
+}
+
+// 手に持つもの
+function drawHeld(ctx, who, x, y) {
+  if (who === 'baseball') {
+    ctx.beginPath();
+    ctx.ellipse(x + 2, y, 14, 15, 0.2, 0, Math.PI * 2);
+    outline(ctx, '#b5652b');
+    ctx.lineWidth = 2;
+    line(ctx, x - 3, y - 12, x - 2, y - 2);
+    line(ctx, x + 5, y - 12, x + 4, y - 2);
+  } else if (who === 'climber') {
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 7;
+    line(ctx, x, y - 12, x + 6, y + 44);
+    ctx.strokeStyle = '#d9dee5';
+    ctx.lineWidth = 3;
+    line(ctx, x, y - 12, x + 6, y + 44);
+    circle(ctx, x, y, 5.5, '#ffd2a6');
+  }
+}
+
+// 頭頂は左を向いている。つばが鼻先より上に出ると、うんちに触れて見えるので注意
+function drawHeadwear(ctx, who) {
+  if (who === 'baseball') {
+    shape(ctx, '#d63a3a', 3, [-29, 24], [-37, 3, -45, 5], [-51, 14, -38, 38]);
+    shape(ctx, '#2456a6', 3, [-27, 21], [-16, 42, -17, 72], [-50, 72, -46, 40], [-42, 24, -27, 21]);
+    circle(ctx, -46, 47, 4, '#d63a3a');
+  } else if (who === 'climber') {
+    shape(ctx, '#ffd23f', 3, [-26, 19], [-14, 44, -15, 74], [-56, 76, -52, 42], [-46, 20, -26, 19]);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = INK;
+    line(ctx, -44, 34, -26, 38, -22, 38);
+    line(ctx, -47, 52, -28, 54, -18, 54);
+    ctx.beginPath();
+    ctx.roundRect(-43, 13, 13, 12, 4);
+    outline(ctx, '#fff', 2.5);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3;
+    line(ctx, -15, 66, 10, 72, 29, 63);
+  }
+}
+
 /** 横向きに立って真上を見上げる人。mood: wait / relief / hit */
-export function drawPerson(ctx, { x = 0, y = 0, scale = 1, mood = 'wait', time = 0 } = {}) {
+export function drawPerson(ctx, who, { x = 0, y = 0, scale = 1, mood = 'wait', time = 0 } = {}) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
   const skin = '#ffd2a6';
+  const wear = OUTFITS[who];
+  drawBehind(ctx, who, wear.hair);
 
   // 脚と靴
   ctx.strokeStyle = INK;
   for (const lx of [-9, 10]) {
     ctx.beginPath();
     ctx.rect(lx - 7, 132, 14, 34);
-    outline(ctx, '#3f6fb5');
+    outline(ctx, wear.legs);
     ctx.beginPath();
     ctx.roundRect(lx - 8, 163, 23, 12, 6);
-    outline(ctx, '#fff');
+    outline(ctx, wear.shoes);
   }
   // 首
   ctx.beginPath();
@@ -201,7 +317,8 @@ export function drawPerson(ctx, { x = 0, y = 0, scale = 1, mood = 'wait', time =
   // 胴
   ctx.beginPath();
   ctx.roundRect(-23, 87, 46, 53, 15);
-  outline(ctx, '#ff6f59');
+  outline(ctx, wear.top);
+  drawClothes(ctx, who);
 
   // 腕：待つ間は体の横、ほっとしたら上げる
   const arm = (path, width) => {
@@ -211,7 +328,7 @@ export function drawPerson(ctx, { x = 0, y = 0, scale = 1, mood = 'wait', time =
     ctx.strokeStyle = INK;
     ctx.lineWidth = width + 6;
     ctx.stroke();
-    ctx.strokeStyle = skin;
+    ctx.strokeStyle = wear.sleeve ?? skin;
     ctx.lineWidth = width;
     ctx.stroke();
   };
@@ -226,6 +343,13 @@ export function drawPerson(ctx, { x = 0, y = 0, scale = 1, mood = 'wait', time =
     arm(() => { ctx.moveTo(-18, 102); ctx.lineTo(-27, 130); }, 9);
     arm(() => { ctx.moveTo(18, 102); ctx.lineTo(27, 130); }, 9);
   }
+
+  const [handX, handY] = { relief: [50 + wave, 70], hit: [48, 96 - wave], wait: [27, 130] }[mood];
+  if (wear.sleeve) {
+    circle(ctx, handX, handY, 4.5, skin);
+    circle(ctx, mood === 'relief' ? -50 + wave : -handX, mood === 'hit' ? 96 + wave : handY, 4.5, skin);
+  }
+  drawHeld(ctx, who, handX, handY);
 
   // 鼻（先端が原点）
   ctx.beginPath();
@@ -249,7 +373,8 @@ export function drawPerson(ctx, { x = 0, y = 0, scale = 1, mood = 'wait', time =
   ctx.quadraticCurveTo(4, 56, 12, 77);
   ctx.quadraticCurveTo(-22, 86, -39, 58);
   ctx.quadraticCurveTo(-46, 34, -28, 21);
-  outline(ctx, '#5a3a22');
+  outline(ctx, wear.hair);
+  drawHeadwear(ctx, who);
   // 耳
   ctx.beginPath();
   ctx.ellipse(2, 53, 7, 6, 0, 0, Math.PI * 2);

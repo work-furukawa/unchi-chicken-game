@@ -60,7 +60,7 @@ function drawGauge(ctx, w, h, height, distance) {
 }
 
 /**
- * view = { background, poop, height, view, state, time, zoom, mood, countText, countAge, crashAge, reduced }
+ * view = { background, person, poop, height, view, state, time, zoom, mood, countText, countAge, crashAge, reduced }
  * state は physics の at(t) の戻り値。null ならうんちと人を描かない（メニューの背景用）。
  */
 export function drawScene(ctx, w, h, view) {
@@ -111,7 +111,7 @@ export function drawScene(ctx, w, h, view) {
   ctx.translate(-faceX, -faceY);
   if (lineOfSight < h * 3) {
     drawGround(ctx, view.background, w, groundY, lineOfSight);
-    if (state) drawPerson(ctx, { x: faceX, y: faceY, scale: personScale, mood, time });
+    if (state) drawPerson(ctx, view.person, { x: faceX, y: faceY, scale: personScale, mood, time });
   }
   ctx.restore();
 

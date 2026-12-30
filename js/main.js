@@ -1,10 +1,10 @@
-import { BACKGROUNDS, DIFFICULTIES, POOPS, TIMING } from './config.js';
+import { BACKGROUNDS, DIFFICULTIES, PEOPLE, POOPS, TIMING } from './config.js';
 import { createRun, formatDistance, judge } from './physics.js';
 import { browserStorage, createStore } from './storage.js';
 import { createAudio } from './audio.js';
 import { drawScene } from './scene.js';
 import { drawGround, drawSky } from './backgrounds.js';
-import { drawPoop } from './sprites.js';
+import { drawPerson, drawPoop } from './sprites.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('stage');
@@ -128,9 +128,9 @@ for (const [id, { label, height }] of Object.entries(DIFFICULTIES)) {
   $('difficulties').append(button);
 }
 
-function buildChoices(container, options, key, paint) {
+function buildChoices(container, options, key, height, paint) {
   const buttons = Object.entries(options).map(([id, { label, note }]) => {
-    const button = makeButton(`<canvas width="320" height="132"></canvas>${label}${note ? `<small>${note}</small>` : ''}`, () => {
+    const button = makeButton(`<canvas width="320" height="${height}"></canvas>${label}${note ? `<small>${note}</small>` : ''}`, () => {
       store.updateSettings({ [key]: id });
       refresh();
     });
@@ -144,12 +144,15 @@ function buildChoices(container, options, key, paint) {
   $(container).append(...buttons);
   refresh();
 }
-buildChoices('backgrounds', BACKGROUNDS, 'background', (c, id) => {
+buildChoices('backgrounds', BACKGROUNDS, 'background', 132, (c, id) => {
   c.scale(0.5, 0.5);
   drawSky(c, id, 640, 264);
   drawGround(c, id, 640, 215);
 });
-buildChoices('poops', POOPS, 'poop', (c, id) => {
+buildChoices('people', PEOPLE, 'person', 236, (c, id) => {
+  drawPerson(c, id, { x: 160, y: 14, scale: 1.18 });
+});
+buildChoices('poops', POOPS, 'poop', 132, (c, id) => {
   drawPoop(c, id, { x: 160, y: id === 'meteor' ? 126 : 116, scale: id === 'meteor' ? 0.95 : 1.2, time: 0.1 });
 });
 
@@ -182,6 +185,7 @@ function frame() {
   const now = performance.now();
   const view = {
     background: settings.background,
+    person: settings.person,
     poop: settings.poop,
     ...DIFFICULTIES[difficulty],
     time: now / 1000,

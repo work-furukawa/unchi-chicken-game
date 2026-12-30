@@ -22,12 +22,12 @@ test('短い距離だけが記録になり、難易度とうんちごとに分�
 
 test('設定が保存される', () => {
   const backend = memory();
-  createStore(backend).updateSettings({ background: 'stadium', poop: 'meteor', muted: true });
-  assert.deepEqual(createStore(backend).settings, { background: 'stadium', poop: 'meteor', muted: true });
+  createStore(backend).updateSettings({ background: 'stadium', person: 'climber', poop: 'meteor', muted: true });
+  assert.deepEqual(createStore(backend).settings, { background: 'stadium', person: 'climber', poop: 'meteor', muted: true });
 });
 
 test('壊れたデータや保存できない環境でも動く', () => {
-  const defaults = { background: 'plain', poop: 'normal', muted: false };
+  const defaults = { background: 'plain', person: 'casual', poop: 'normal', muted: false };
   for (const bad of ['{oops', 'null', '5', '{"settings":{"poop":"toString"},"records":{"easy:normal":"x"}}']) {
     const store = createStore(memory(bad));
     assert.deepEqual(store.settings, defaults);
@@ -39,4 +39,11 @@ test('壊れたデータや保存できない環境でも動く', () => {
     assert.equal(store.submit('easy', 'normal', 0.3), true);
     assert.equal(store.best('easy', 'normal'), 0.3);
   }
+});
+
+test('人の選択がない以前の保存データでも、設定と記録を引き継ぐ', () => {
+  const old = { settings: { background: 'rooftop', poop: 'feather', muted: true }, records: { 'easy:feather': 0.2 } };
+  const store = createStore(memory(JSON.stringify(old)));
+  assert.deepEqual(store.settings, { background: 'rooftop', person: 'casual', poop: 'feather', muted: true });
+  assert.equal(store.best('easy', 'feather'), 0.2);
 });
