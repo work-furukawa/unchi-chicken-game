@@ -1,0 +1,132 @@
+:root {
+  --ink: #4a2511;
+  --cream: #fff6dd;
+  --yellow: #ffd23f;
+  --red: #f2542d;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body {
+  background: #6b3a16 radial-gradient(#7d4820 22%, transparent 23%) 0 0 / 34px 34px;
+  color: var(--ink);
+  font-family: "Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", "Yu Gothic UI", system-ui, sans-serif;
+  font-weight: 700;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#game {
+  position: relative;
+  width: min(100vw, max(420px, 62vh));
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  overflow: hidden;
+}
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+}
+/* 余白は上下に均等に。はみ出すときは上端からスクロールできる */
+.screen::before, .screen::after { content: ""; margin: auto; }
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand img { flex: none; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff); }
+h1 {
+  margin: 0;
+  font-size: clamp(32px, 10.5vw, 44px);
+  font-weight: 900;
+  line-height: 1.12;
+  color: var(--yellow);
+  -webkit-text-stroke: 8px var(--ink);
+  paint-order: stroke fill;
+}
+h2 { margin: 0 0 8px; text-align: center; font-size: 22px; }
+p { margin: 0; }
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  padding: 16px;
+  background: var(--cream);
+  border: 4px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 0 6px 0 var(--ink);
+}
+.lead { text-align: center; font-size: clamp(13px, 4.1vw, 16px); margin-bottom: 12px; }
+.note { margin-top: 10px; text-align: right; font-size: 12px; }
+
+button {
+  font: inherit;
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  min-height: 46px;
+  padding: 6px 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink);
+  touch-action: manipulation;
+}
+button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+button:focus-visible { outline: 4px solid #2f7de0; outline-offset: 2px; }
+button:disabled { opacity: .5; cursor: default; }
+.main { background: var(--yellow); font-size: 18px; }
+.sub { background: #fff; }
+.row { display: flex; gap: 12px; justify-content: center; }
+
+#difficulties { display: grid; gap: 11px; }
+#difficulties button { display: grid; grid-template-columns: 5.2em 1fr auto; align-items: center; text-align: left; }
+#difficulties strong { font-size: 19px; font-weight: 900; }
+#difficulties small { font-size: 13px; }
+#difficulties button:nth-child(1) { background: #b8e986; }
+#difficulties button:nth-child(2) { background: #8fdcff; }
+#difficulties button:nth-child(3) { background: var(--yellow); }
+#difficulties button:nth-child(4) { background: #ff9f5a; }
+#difficulties button:nth-child(5) { background: #5b2a6e; color: #fff; }
+
+fieldset { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 6px; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; }
+.choices button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px; background: #fff; font-size: 13px; }
+.choices button[aria-pressed="true"] { background: var(--yellow); outline: 3px solid var(--red); outline-offset: 0; }
+.choices canvas { width: 100%; height: 66px; border-radius: 8px; }
+.choices small { font-size: 11px; font-weight: 600; line-height: 1.3; }
+#close-settings { width: 100%; }
+
+#result {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px max(20px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+#result .row { margin-top: 12px; }
+#result .row button { flex: 1; }
+#result-badge { font-size: 18px; font-weight: 900; color: #c9360f; }
+#result-badge:empty { display: none; }
+#result-distance { font-size: 40px; font-weight: 900; line-height: 1.2; }
+#result-best { font-size: 14px; }
+noscript { position: absolute; inset: 40% 16px auto; padding: 16px; background: var(--cream); }
+
+@media (max-height: 520px) {
+  .brand img { width: 50px; height: 65px; }
+  h1 { font-size: 28px; }
+  #result .card { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
+  #result .card > div { flex: 1; }
+  #result .row { margin: 0; gap: 8px; }
+  #result .row button { padding: 4px 8px; font-size: 14px; }
+  #result-distance { font-size: 24px; }
+  #result { padding-bottom: 12px; }
+}
